@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jodi Sawaari Driver</title>
+  <style>
+    :root { --ink:#eef1ff; --muted:#8b95c9; --line:rgba(255,255,255,.13); --c1:#22d3ee; --c2:#8b5cf6; --pink:#fb7185; --green:#34d399; --edge:#3b2fb8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); color-scheme:dark;
+      background:radial-gradient(1000px 600px at 85% 0, rgba(139,92,246,.4), transparent 60%), radial-gradient(800px 500px at 0 100%, rgba(34,211,238,.28), transparent 60%), #070b1a; }
+    [hidden] { display:none !important; }
+    .wrap { max-width:520px; margin:0 auto; padding:18px; }
+    .brand { display:flex; align-items:center; gap:10px; margin:6px 0 16px; }
+    .logo { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; font-weight:800; font-size:22px; color:#04101f; background:linear-gradient(135deg, var(--c1), var(--c2)); box-shadow:0 4px 0 var(--edge); }
+    h1 { margin:0; font-size:20px; } h2 { margin:0 0 6px; font-size:18px; }
+    .hint { color:var(--muted); font-size:13px; margin:4px 0 0; }
+    .card { background:rgba(9,13,32,.78); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px; backdrop-filter:blur(16px); box-shadow:0 14px 30px rgba(0,0,0,.35); }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:12px 0 5px; }
+    input { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.07); color:var(--ink); font-family:inherit; }
+    input:focus { outline:none; border-color:var(--c1); }
+    button { font:inherit; cursor:pointer; color:inherit; }
+    .btn { display:block; width:100%; margin-top:10px; padding:13px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.08); font-weight:700; box-shadow:0 3px 0 rgba(0,0,0,.4); }
+    .btn:active { transform:translateY(3px); box-shadow:none; }
+    .btn.primary { color:#04101f; border:none; background:linear-gradient(135deg, var(--c1), var(--c2)); box-shadow:0 4px 0 var(--edge); }
+    .btn:disabled { opacity:.5; }
+    .tabs { display:flex; gap:8px; margin-bottom:6px; }
+    .tabs button { flex:1; padding:10px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.06); font-weight:700; }
+    .tabs button.on { color:#04101f; border:none; background:linear-gradient(135deg, var(--c1), var(--c2)); }
+    .error { color:var(--pink); font-size:13px; margin-top:10px; min-height:1.2em; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .pill { padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(251,113,133,.2); color:var(--pink); }
+    .pill.on { background:rgba(52,211,153,.2); color:var(--green); }
+    .stop { padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; } .stop:last-child { border-bottom:none; }
+    .big { font-size:26px; font-weight:800; }
+    .alert { background:rgba(251,191,36,.14); border:1px solid rgba(251,191,36,.4); color:#fbbf24; border-radius:14px; padding:12px; font-size:13px; margin-bottom:12px; }
+    .count { color:#fbbf24; font-size:13px; font-weight:700; margin-top:6px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">J</div><div><h1>Jodi Sawaari Driver</h1><div class="hint" style="margin:0">Accept shared rides and get paid by riders directly</div></div></div>
+
+  <section id="auth">
+    <div class="card">
+      <div class="tabs"><button id="tab-login" class="on" type="button">Log in</button><button id="tab-reg" type="button">Sign up</button></div>
+      <form id="login-form">
+        <label for="l-phone">Phone number</label><input id="l-phone" type="tel" inputmode="numeric" placeholder="10-digit number">
+        <label for="l-pin">PIN</label><input id="l-pin" type="password" inputmode="numeric" placeholder="4 to 6 digits">
+        <button class="btn primary" type="submit">Log in</button>
+      </form>
+      <form id="reg-form" hidden>
+        <label for="r-name">Full name</label><input id="r-name" type="text" autocomplete="name">
+        <label for="r-phone">Phone number</label><input id="r-phone" type="tel" inputmode="numeric" placeholder="10-digit number">
+        <label for="r-pin">Choose a PIN (4 to 6 digits)</label><input id="r-pin" type="password" inputmode="numeric">
+        <label for="r-car">Car model and colour</label><input id="r-car" type="text" placeholder="e.g. Maruti Dzire (White)">
+        <label for="r-plate">Car number</label><input id="r-plate" type="text" placeholder="e.g. TS 09 AB 1234">
+        <label for="r-exp">Years of driving experience</label><input id="r-exp" type="number" min="0" max="60" value="1">
+        <button class="btn primary" type="submit">Create driver account</button>
+      </form>
+      <div class="error" id="auth-error"></div>
+      <div class="hint">Riders will see your name, phone number, car and experience once you accept their ride.</div>
+    </div>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="card">
+      <div class="row"><div><h2 id="d-name"></h2><div class="hint" id="d-meta"></div></div><button class="btn" id="d-logout" type="button" style="width:auto;margin:0;padding:8px 14px">Log out</button></div>
+      <div class="row" style="margin-top:12px"><span class="pill" id="d-status">Offline</span><button class="btn primary" id="d-toggle" type="button" style="width:auto;margin:0;padding:10px 18px">Go online</button></div>
+      <div class="hint" id="d-last" style="margin-top:10px"></div>
+    </div>
+    <div class="alert" id="offline-alert" hidden>You are offline, so no ride requests will arrive. Press <b>Go online</b> to receive them.</div>
+    <div class="card" id="cur-card" hidden>
+      <h2>Current ride</h2>
+      <div class="big" id="cur-each"></div><div class="hint" id="cur-total"></div>
+      <div id="cur-riders" style="margin-top:8px"></div>
+      <button class="btn primary" id="cur-done" type="button">Ride completed</button>
+    </div>
+    <div id="offers-wrap">
+      <h2 style="margin:16px 4px 8px">Ride requests</h2>
+      <div id="offers"></div>
+      <div class="hint" id="offers-empty" style="text-align:center"></div>
+    </div>
+    <div class="error" id="dash-error"></div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var AUTO_ASSIGN_SEC = 40;   // must match DRIVER_WAIT_SEC in app/main.py
+    var token = '', me = null, stopTicker = null, busy = false, currentGroup = null, seen = {}, flashing = false;
+    try { token = localStorage.getItem('jodi_driver_token') || ''; } catch (e) {}
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+    function money(n) { n = Number(n); return '₹' + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)); }
+
+    // ----- Sound and tab title so you notice new requests -----
+    var audioCtx = null, baseTitle = document.title;
+    function unlockAudio() {
+      try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+    }
+    document.addEventListener('click', unlockAudio);
+    function beep() {
+      if (!audioCtx) return;
+      try {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination); o.frequency.value = 880; g.gain.value = 0.15;
+        o.start(); o.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
+    }
+    function flashTitle() { flashing = true; document.title = '🔔 New ride request!'; }
+    function clearFlash() { flashing = false; document.title = baseTitle; }
+
+    // ----- Ticker that is not slowed down in background tabs -----
+    function makeTicker(fn, ms) {
+      try {
+        var blob = new Blob(['setInterval(function(){postMessage(1)},' + ms + ')'], { type: 'application/javascript' });
+        var w = new Worker(URL.createObjectURL(blob));
+        w.onmessage = fn;
+        return function () { w.terminate(); };
+      } catch (e) {
+        var id = setInterval(fn, ms);
+        return function () { clearInterval(id); };
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { clearFlash(); if (me) refresh(); }
+    });
+
+    async function api(path, body) {
+      var opts = { method: body !== undefined ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Driver-Token': token } };
+      if (body !== undefined) opts.body = JSON.stringify(body);
+      var res = await fetch(path, opts), data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        var msg = 'Something went wrong.';
+        if (data && typeof data.detail === 'string') msg = data.detail;
+        else if (data && Array.isArray(data.detail)) msg = 'Please check the details you entered.';
+        var err = new Error(msg); err.status = res.status; throw err;
+      }
+      return data;
+    }
+    function saveToken(t) { token = t; try { localStorage.setItem('jodi_driver_token', t); } catch (e) {} }
+
+    $('tab-login').onclick = function () { $('login-form').hidden = false; $('reg-form').hidden = true; $('tab-login').className = 'on'; $('tab-reg').className = ''; $('auth-error').textContent = ''; };
+    $('tab-reg').onclick = function () { $('login-form').hidden = true; $('reg-form').hidden = false; $('tab-reg').className = 'on'; $('tab-login').className = ''; $('auth-error').textContent = ''; };
+
+    $('login-form').onsubmit = async function (e) {
+      e.preventDefault(); $('auth-error').textContent = '';
+      try { var s = await api('/driver/login', { phone: $('l-phone').value.trim(), pin: $('l-pin').value }); saveToken(s.token); me = s.driver; showDash(); }
+      catch (err) { $('auth-error').textContent = err.message; }
+    };
+    $('reg-form').onsubmit = async function (e) {
+      e.preventDefault(); $('auth-error').textContent = '';
+      try {
+        var s = await api('/driver/register', { name: $('r-name').value.trim(), phone: $('r-phone').value.trim(), pin: $('r-pin').value,
+          car_model: $('r-car').value.trim(), car_number: $('r-plate').value.trim(), experience_years: parseInt($('r-exp').value, 10) || 0 });
+        saveToken(s.token); me = s.driver; showDash();
+      } catch (err) { $('auth-error').textContent = err.message; }
+    };
+    $('d-logout').onclick = function () { logout(); };
+    function logout() {
+      token = ''; me = null; try { localStorage.removeItem('jodi_driver_token'); } catch (e) {}
+      if (stopTicker) { stopTicker(); stopTicker = null; }
+      $('dash').hidden = true; $('auth').hidden = false;
+    }
+
+    function showDash() {
+      $('auth').hidden = true; $('dash').hidden = false; paintMe();
+      if (stopTicker) stopTicker();
+      stopTicker = makeTicker(refresh, 3000);
+      refresh();
+    }
+    function paintMe() {
+      if (!me) return;
+      $('d-name').textContent = me.name; $('d-meta').textContent = me.car_model + '  ·  ' + me.car_number + '  ·  ' + me.rating.toFixed(1) + '★';
+      $('d-status').textContent = me.is_online ? 'Online' : 'Offline'; $('d-status').className = 'pill' + (me.is_online ? ' on' : '');
+      $('d-toggle').textContent = me.is_online ? 'Go offline' : 'Go online';
+      $('offline-alert').hidden = me.is_online;
+      $('offers-empty').textContent = me.is_online
+        ? 'No ride requests right now. Requests appear after riders accept a shared ride or choose to ride alone. Keep this window open.'
+        : '';
+    }
+    $('d-toggle').onclick = async function () {
+      unlockAudio();
+      try { me = await api('/driver/online', { online: !me.is_online }); paintMe(); refresh(); } catch (err) { $('dash-error').textContent = err.message; }
+    };
+
+    async function refresh() {
+      if (busy || !token) return; busy = true;
+      try {
+        me = await api('/driver/me'); paintMe();
+        var cur = await api('/driver/current'); currentGroup = cur;
+        $('cur-card').hidden = !cur;
+        if (cur) {
+          $('cur-each').textContent = cur.rider_count > 1 ? money(cur.fare_per_rider) + ' per rider' : money(cur.total_fare);
+          $('cur-total').textContent = 'Total fare ' + money(cur.total_fare) + '  ·  ' + cur.rider_count + ' rider' + (cur.rider_count === 1 ? '' : 's') + '. Collect each rider\'s share directly.';
+          var box = $('cur-riders'); box.innerHTML = '';
+          cur.riders.forEach(function (r) { var d = el('div', 'stop'); d.appendChild(el('b', '', r.name)); d.appendChild(el('div', 'hint', 'Pickup: ' + (r.pickup_label || '-'))); d.appendChild(el('div', 'hint', 'Drop: ' + (r.drop_label || '-'))); box.appendChild(d); });
+        }
+        var offers = (me.is_online && !cur) ? await api('/driver/offers') : [];
+        paintOffers(offers);
+        $('d-last').textContent = 'Last checked ' + new Date().toLocaleTimeString();
+        $('dash-error').textContent = '';
+      } catch (err) { if (err.status === 401) logout(); else $('dash-error').textContent = err.message; } finally { busy = false; }
+    }
+
+    function paintOffers(offers) {
+      var box = $('offers'); box.innerHTML = '';
+      $('offers-empty').hidden = offers.length > 0 || !!currentGroup || !me.is_online;
+      var fresh = false;
+      offers.forEach(function (o) {
+        if (!seen[o.group_id]) { seen[o.group_id] = true; fresh = true; }
+        var c = el('div', 'card');
+        c.appendChild(el('div', 'big', o.rider_count > 1 ? money(o.fare_per_rider) + ' per rider' : money(o.total_fare)));
+        c.appendChild(el('div', 'hint', 'Total ' + money(o.total_fare) + '  ·  ' + o.rider_count + ' rider' + (o.rider_count === 1 ? '' : 's')));
+        var left = Math.max(0, AUTO_ASSIGN_SEC - o.seconds_waiting);
+        c.appendChild(el('div', 'count', left > 0 ? 'Accept within ' + left + ' seconds, or a sample driver takes this ride' : 'Closing soon...'));
+        o.riders.forEach(function (r) { var d = el('div', 'stop'); d.appendChild(el('b', '', r.name)); d.appendChild(el('div', 'hint', (r.pickup_label || '-') + '  →  ' + (r.drop_label || '-'))); c.appendChild(d); });
+        var b = el('button', 'btn primary', 'Accept ride'); b.type = 'button';
+        b.onclick = async function () { b.disabled = true; try { await api('/driver/rides/' + o.group_id + '/accept', {}); clearFlash(); refresh(); } catch (err) { $('dash-error').textContent = err.message; b.disabled = false; refresh(); } };
+        c.appendChild(b); box.appendChild(c);
+      });
+      if (fresh) { beep(); if (document.hidden) flashTitle(); }
+    }
+    $('cur-done').onclick = async function () {
+      if (!currentGroup) return;
+      try { await api('/driver/rides/' + currentGroup.group_id + '/complete', {}); refresh(); } catch (err) { $('dash-error').textContent = err.message; }
+    };
+
+    if (token) { api('/driver/me').then(function (d) { me = d; showDash(); }).catch(function () { logout(); }); }
+  })();
+</script>
+</body>
+</html>

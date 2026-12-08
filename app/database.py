@@ -15,20 +15,38 @@ engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
 
+# Columns added after the first version. Added to existing tables on startup.
+NEW_COLUMNS = {
+    "ride_requests": {
+        "pickup_label": "VARCHAR DEFAULT ''",
+        "drop_label": "VARCHAR DEFAULT ''",
+        "created_at": "TIMESTAMP",
+    },
+    "ride_groups": {
+        "organizer_request_id": "INTEGER",
+        "created_at": "TIMESTAMP",
+        "confirmed_at": "TIMESTAMP",
+        "driver_id": "INTEGER",
+        "driver_assigned_at": "TIMESTAMP",
+        "completed_at": "TIMESTAMP",
+    },
+    "group_members": {
+        "status": "VARCHAR DEFAULT 'accepted'",
+        "responded_at": "TIMESTAMP",
+        "share_token": "VARCHAR",
+    },
+}
+
 
 def ensure_columns():
     """Add new columns to tables that already exist (works on SQLite and PostgreSQL)."""
     inspector = inspect(engine)
-    existing = {c["name"] for c in inspector.get_columns("ride_requests")}
-    wanted = {
-        "pickup_label": "VARCHAR DEFAULT ''",
-        "drop_label": "VARCHAR DEFAULT ''",
-        "created_at": "TIMESTAMP",
-    }
     with engine.begin() as conn:
-        for name, col_type in wanted.items():
-            if name not in existing:
-                conn.execute(text("ALTER TABLE ride_requests ADD COLUMN " + name + " " + col_type))
+        for table, cols in NEW_COLUMNS.items():
+            existing = {c["name"] for c in inspector.get_columns(table)}
+            for name, col_type in cols.items():
+                if name not in existing:
+                    conn.execute(text("ALTER TABLE " + table + " ADD COLUMN " + name + " " + col_type))
 
 
 def get_db():

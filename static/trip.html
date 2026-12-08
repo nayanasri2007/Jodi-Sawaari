@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow my ride - Jodi Sawaari</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#eef1ff; color-scheme:dark;
+      background:radial-gradient(1000px 600px at 85% 0, rgba(139,92,246,.4), transparent 60%), radial-gradient(800px 500px at 0 100%, rgba(34,211,238,.28), transparent 60%), #070b1a; }
+    [hidden] { display:none !important; }
+    .wrap { max-width:480px; margin:0 auto; padding:18px; }
+    .brand { display:flex; align-items:center; gap:10px; margin:6px 0 16px; }
+    .logo { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; font-weight:800; font-size:22px; color:#04101f; background:linear-gradient(135deg,#22d3ee,#8b5cf6); box-shadow:0 4px 0 #3b2fb8; }
+    h1 { margin:0; font-size:20px; }
+    .card { background:rgba(9,13,32,.78); border:1px solid rgba(255,255,255,.13); border-radius:20px; padding:16px; margin-bottom:12px; box-shadow:0 14px 30px rgba(0,0,0,.35); }
+    .hint { color:#8b95c9; font-size:13px; margin:4px 0 0; }
+    .status { font-size:20px; font-weight:800; }
+    .pill { display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(251,191,36,.18); color:#fbbf24; }
+    .plate { display:inline-block; margin-top:6px; padding:4px 12px; border-radius:8px; background:#fff; color:#111; font-weight:800; letter-spacing:.08em; border:2px solid #111; }
+    .btn { display:block; text-align:center; text-decoration:none; padding:13px; border-radius:14px; border:1px solid rgba(251,113,133,.45); color:#fb7185; font-weight:700; background:rgba(255,255,255,.06); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">J</div><div><h1>Follow my ride</h1><div class="hint" style="margin:0">Shared with you from Jodi Sawaari</div></div></div>
+  <div class="card" id="err" hidden><b id="err-text"></b></div>
+  <div id="trip" hidden>
+    <div class="card"><div class="hint" id="who"></div><div class="status" id="status"></div></div>
+    <div class="card"><b>Route</b><div class="hint" id="route"></div><div class="hint" id="others"></div></div>
+    <div class="card" id="drv" hidden>
+      <b>Driver and car</b>
+      <div id="drv-name" style="margin-top:6px;font-size:17px;font-weight:700"></div>
+      <div class="hint" id="drv-car"></div>
+      <span class="plate" id="drv-plate"></span><br>
+      <span class="pill" id="drv-demo" hidden>Sample driver (demo)</span>
+    </div>
+    <a class="btn" id="sos" href="tel:112">Emergency: call 112</a>
+    <div class="hint" id="sos-note" style="text-align:center;margin-top:8px"></div>
+    <div class="hint" style="text-align:center;margin-top:12px">This page updates by itself. The link stops working 24 hours after the ride ends.</div>
+  </div>
+</div>
+<script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var token = location.pathname.split('/').pop();
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    var STATUS = { pending: 'Waiting for co-riders to accept', confirmed: 'Finding a driver', assigned: 'Driver assigned. Ride in progress', completed: 'Ride completed', cancelled: 'Ride cancelled' };
+    $('sos').addEventListener('click', function (e) {
+      if (!isMobile) { e.preventDefault(); $('sos-note').textContent = 'Emergency number: 112. This button opens the dialer on a phone. On a computer, please call 112 from your phone.'; }
+    });
+    async function load() {
+      try {
+        var res = await fetch('/api/trip/' + encodeURIComponent(token)), d = await res.json();
+        if (!res.ok) { $('trip').hidden = true; $('err').hidden = false; $('err-text').textContent = (d && typeof d.detail === 'string') ? d.detail : 'This trip link is not valid.'; return; }
+        $('err').hidden = true; $('trip').hidden = false;
+        $('who').textContent = d.rider_name + ' is travelling';
+        $('status').textContent = STATUS[d.status] || d.status;
+        $('route').textContent = (d.pickup_label || 'Pickup') + '  →  ' + (d.drop_label || 'Drop');
+        $('others').textContent = d.others.length ? 'Sharing the ride with: ' + d.others.join(', ') : 'Riding alone';
+        $('drv').hidden = !d.driver_name;
+        if (d.driver_name) { $('drv-name').textContent = d.driver_name; $('drv-car').textContent = d.car_model || ''; $('drv-plate').textContent = d.car_number || ''; $('drv-demo').hidden = !d.is_sample; }
+      } catch (e) { $('err').hidden = false; $('err-text').textContent = 'Could not load the trip. Please check your connection.'; }
+    }
+    load(); setInterval(load, 8000);
+  })();
+</script>
+</body>
+</html>
